@@ -26,12 +26,35 @@
   <Setter Property="Cursor" Value="Hand" /><Setter Property="BorderThickness" Value="0" />
   <Setter Property="Template"><Setter.Value>
    <ControlTemplate TargetType="Button">
-    <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="18" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+    <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="18" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
+      <Border.RenderTransform>
+       <TranslateTransform Y="0" />
+      </Border.RenderTransform>
      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Border>
     <ControlTemplate.Triggers>
      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.82" /></Trigger>
-     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.6" /></Trigger>
+     <Trigger Property="IsPressed" Value="True">
+       <Setter TargetName="Chrome" Property="Opacity" Value="0.6" />
+       <Trigger.EnterActions>
+        <BeginStoryboard>
+         <Storyboard>
+          <DoubleAnimation Storyboard.TargetName="Chrome" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="2.5" Duration="0:0:0.08">
+           <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+          </DoubleAnimation>
+         </Storyboard>
+        </BeginStoryboard>
+       </Trigger.EnterActions>
+       <Trigger.ExitActions>
+        <BeginStoryboard>
+         <Storyboard>
+          <DoubleAnimation Storyboard.TargetName="Chrome" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.32">
+           <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="2" /></DoubleAnimation.EasingFunction>
+          </DoubleAnimation>
+         </Storyboard>
+        </BeginStoryboard>
+       </Trigger.ExitActions>
+      </Trigger>
      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Chrome" Property="Opacity" Value="0.35" /></Trigger>
     </ControlTemplate.Triggers>
    </ControlTemplate>
@@ -119,7 +142,10 @@
   <Setter Property="FontSize" Value="16" /><Setter Property="Width" Value="42" /><Setter Property="Height" Value="32" />
   <Setter Property="Cursor" Value="Hand" /><Setter Property="ToolTipService.ShowDuration" Value="4000" />
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-   <Grid Width="42" Height="32">
+   <Grid x:Name="TabRoot" Width="42" Height="32" RenderTransformOrigin="0.5,0.5">
+     <Grid.RenderTransform>
+      <TranslateTransform Y="0" />
+     </Grid.RenderTransform>
     <Border x:Name="TabChrome" CornerRadius="12" Background="Transparent" />
     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
     <Border x:Name="Indicator" Width="12" Height="2" CornerRadius="1" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Opacity="0" />
@@ -127,7 +153,27 @@
    <ControlTemplate.Triggers>
     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabChrome" Property="Background" Value="{DynamicResource PanelBrush}" /></Trigger>
     <Trigger Property="Tag" Value="True"><Setter TargetName="TabChrome" Property="Background" Value="{DynamicResource PanelHoverBrush}" /><Setter TargetName="Indicator" Property="Opacity" Value="1" /><Setter Property="Foreground" Value="{DynamicResource TextBrush}" /></Trigger>
-    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35" /></Trigger>
+    <Trigger Property="IsPressed" Value="True">
+      <Trigger.EnterActions>
+       <BeginStoryboard>
+        <Storyboard>
+         <DoubleAnimation Storyboard.TargetName="TabRoot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="2.5" Duration="0:0:0.08">
+          <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+         </DoubleAnimation>
+        </Storyboard>
+       </BeginStoryboard>
+      </Trigger.EnterActions>
+      <Trigger.ExitActions>
+       <BeginStoryboard>
+        <Storyboard>
+         <DoubleAnimation Storyboard.TargetName="TabRoot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.32">
+          <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="2" /></DoubleAnimation.EasingFunction>
+         </DoubleAnimation>
+        </Storyboard>
+       </BeginStoryboard>
+      </Trigger.ExitActions>
+     </Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35" /></Trigger>
    </ControlTemplate.Triggers>
   </ControlTemplate></Setter.Value></Setter>
  </Style>
