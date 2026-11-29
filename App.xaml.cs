@@ -9,22 +9,26 @@ namespace VajraPulse;
 
 public partial class App : Application
 {
+    private static readonly string[] VisualModes =
+        { "Cute", "Glass", "Neon", "Sakura", "Midnight", "Forest", "Sunset" };
+
     private Mutex? _instance;
 
     public string CurrentVisualMode { get; private set; } = "Cute";
 
+    public static bool IsSupportedVisualMode(string? mode) =>
+        mode != null && Array.IndexOf(VisualModes, mode) >= 0;
+
     public void ApplyVisualMode(string requestedMode)
     {
-        string mode = requestedMode is "Glass" or "Neon" ? requestedMode : "Cute";
+        string mode = IsSupportedVisualMode(requestedMode) ? requestedMode : "Cute";
         var replacement = new ResourceDictionary { Source = new Uri($"UI/{mode}Theme.xaml", UriKind.Relative) };
         var dictionaries = Resources.MergedDictionaries;
         int existingIndex = -1;
         for (int index = 0; index < dictionaries.Count; index++)
         {
             string file = dictionaries[index].Source?.OriginalString.Replace('\\', '/') ?? "";
-            if (file.EndsWith("/CuteTheme.xaml", StringComparison.OrdinalIgnoreCase)
-                || file.EndsWith("/GlassTheme.xaml", StringComparison.OrdinalIgnoreCase)
-                || file.EndsWith("/NeonTheme.xaml", StringComparison.OrdinalIgnoreCase))
+            if (IsVisualThemeFile(file))
             {
                 existingIndex = index;
                 break;
@@ -33,6 +37,17 @@ public partial class App : Application
         if (existingIndex >= 0) dictionaries[existingIndex] = replacement;
         else dictionaries.Insert(0, replacement);
         CurrentVisualMode = mode;
+    }
+
+    private static bool IsVisualThemeFile(string file)
+    {
+        foreach (string mode in VisualModes)
+        {
+            if (file.EndsWith($"/{mode}Theme.xaml", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(file, $"{mode}Theme.xaml", StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 
     public void ApplyAccentColor(string? hex)

@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using VajraPulse.Core;
@@ -15,10 +16,14 @@ public partial class MainWindow
 
     private void LoadDesignPreferences()
     {
-        string mode = _settings.VisualMode is "Glass" or "Neon" ? _settings.VisualMode : "Cute";
+        string mode = App.IsSupportedVisualMode(_settings.VisualMode) ? _settings.VisualMode : "Cute";
         CuteModeCard.IsChecked = mode == "Cute";
         GlassModeCard.IsChecked = mode == "Glass";
         NeonModeCard.IsChecked = mode == "Neon";
+        SakuraModeCard.IsChecked = mode == "Sakura";
+        MidnightModeCard.IsChecked = mode == "Midnight";
+        ForestModeCard.IsChecked = mode == "Forest";
+        SunsetModeCard.IsChecked = mode == "Sunset";
         DockLeftButton.IsChecked = _settings.DockPosition == IslandDockPosition.TopLeft;
         DockCenterButton.IsChecked = _settings.DockPosition == IslandDockPosition.TopCenter;
         DockRightButton.IsChecked = _settings.DockPosition == IslandDockPosition.TopRight;
@@ -72,10 +77,13 @@ public partial class MainWindow
     private void VisualMode_Click(object sender, RoutedEventArgs e)
     {
         if (_updating || sender is not FrameworkElement { Tag: string mode }
-            || mode is not ("Cute" or "Glass" or "Neon")) return;
+            || !App.IsSupportedVisualMode(mode)) return;
         _settings.VisualMode = mode;
-        ((App)Application.Current).ApplyVisualMode(mode);
-        ((App)Application.Current).ApplyAccentColor(_settings.AccentColor);
+        CrossfadeTheme(() =>
+        {
+            ((App)Application.Current).ApplyVisualMode(mode);
+            ((App)Application.Current).ApplyAccentColor(_settings.AccentColor);
+        });
         _accentArtwork = null;
         UpdateArtworkAccent(_media.Snapshot.Artwork);
         LoadDesignPreferences();
@@ -88,8 +96,58 @@ public partial class MainWindow
         {
             "Glass" => "Glass mode uses a safe translucent fallback on this transparent window.",
             "Neon" => "Neon Pulse mode selected.",
-            _ => "Cute Companion mode selected."
+            "Cute" => "Cute Companion mode selected.",
+            _ => $"{mode} mode selected."
         };
+    }
+
+    private void CrossfadeTheme(Action apply)
+    {
+        if (!_ready || !IsVisible || WindowChrome.ActualWidth <= 0 || WindowChrome.ActualHeight <= 0)
+        {
+            apply();
+            return;
+        }
+
+        BitmapSource? snapshot = null;
+        try
+        {
+            DpiScale dpi = VisualTreeHelper.GetDpi(this);
+            int width = (int)Math.Ceiling(WindowChrome.ActualWidth * dpi.DpiScaleX);
+            int height = (int)Math.Ceiling(WindowChrome.ActualHeight * dpi.DpiScaleY);
+            if (width > 0 && height > 0)
+            {
+                var target = new RenderTargetBitmap(width, height,
+                    96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
+                target.Render(WindowChrome);
+                target.Freeze();
+                snapshot = target;
+            }
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotSupportedException
+            or System.Runtime.InteropServices.COMException)
+        {
+            snapshot = null;
+        }
+
+        apply();
+
+        if (snapshot == null) return;
+        ThemeFadeOverlay.BeginAnimation(OpacityProperty, null);
+        ThemeFadeImage.Source = snapshot;
+        ThemeFadeOverlay.Opacity = 1;
+        ThemeFadeOverlay.Visibility = Visibility.Visible;
+        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(420))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+        };
+        fade.Completed += (_, _) =>
+        {
+            ThemeFadeOverlay.Visibility = Visibility.Collapsed;
+            ThemeFadeImage.Source = null;
+            ThemeFadeOverlay.Opacity = 1;
+        };
+        ThemeFadeOverlay.BeginAnimation(OpacityProperty, fade);
     }
 
     private void DockPosition_Click(object sender, RoutedEventArgs e)
@@ -242,7 +300,4 @@ public partial class MainWindow
         }
     }
 
-    private void UpdateCompactProgressRing(bool notice, bool focus, bool mediaPresent)
-    {
-    }
 }

@@ -320,13 +320,25 @@ public partial class MainWindow : Window
         _activity = activity;
         _activityChosen = true;
         UpdateActivity();
+        UpdateTabIndicator(activity);
         var panel = activity switch { Activity.Focus => TimerActivity, Activity.Shelf => ShelfActivity, Activity.Calendar => CalendarActivity, Activity.Inbox => InboxActivity, Activity.Tools => ToolsActivity, _ => MusicActivity };
         UpdateExpandedSizing();
         if (_state.Mode == IslandMode.Expanded) AnimatePanelIn(panel, direction);
         ReactCurious();
     }
-    private void MusicTab_Click(object sender, RoutedEventArgs e) { if (!_updatingActivityTabs) SetActivity(Activity.Music); }
-    private void FocusTab_Click(object sender, RoutedEventArgs e) { if (!_updatingActivityTabs) SetActivity(Activity.Focus); }
+    private void UpdateTabIndicator(Activity activity)
+    {
+        var tabs = new[] { Activity.Music, Activity.Focus, Activity.Shelf, Activity.Calendar, Activity.Inbox, Activity.Tools };
+        int index = Array.IndexOf(tabs, activity);
+        if (index < 0) return;
+        double offset = index * 54;
+        TabIndicatorTranslate.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(TabIndicatorTranslate.X, offset, TimeSpan.FromMilliseconds(260))
+        {
+            EasingFunction = new BackEase { Amplitude = 0.2, EasingMode = EasingMode.EaseOut }
+        });
+    }
+    private void MusicTab_Click(object sender, RoutedEventArgs e) { if (!_updatingActivityTabs) { GlanceAt(sender); SetActivity(Activity.Music); } }
+    private void FocusTab_Click(object sender, RoutedEventArgs e) { if (!_updatingActivityTabs) { GlanceAt(sender); SetActivity(Activity.Focus); } }
     private void Satellite_Click(object sender, RoutedEventArgs e) { SetActivity(Activity.Music); Expand(true); }
 
 
@@ -358,6 +370,28 @@ public partial class MainWindow : Window
         
         TimerButton.Content = _focus.IsRunning ? "Pause" : _focus.IsPaused ? "Resume" : "Start focus";
         ResetButton.IsEnabled = active || _focus.Remaining == TimeSpan.Zero;
+        UpdateCompactRing();
+    }
+
+    private void UpdateCompactRing()
+    {
+        bool active = (_focus.IsRunning || _focus.IsPaused) && _notice == null;
+        CompactRingTrack.Visibility = CompactRing.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        if (!active) return;
+
+        double duration = _focus.Duration.TotalSeconds;
+        double fraction = duration <= 0 ? 0 : Math.Clamp(_focus.Remaining.TotalSeconds / duration, 0, 1);
+        // Ring diameter 27 with 1.5 stroke: dash lengths are expressed in stroke-thickness units.
+        const double circumference = Math.PI * 27 / 1.5;
+        CompactRing.StrokeDashArray = fraction >= 0.9995
+            ? null
+            : fraction <= 0.0005
+                ? new DoubleCollection { 0.0001, circumference }
+                : new DoubleCollection { fraction * circumference, (1 - fraction) * circumference };
+        bool breakTime = _settings.PomodoroEnabled && _settings.PomodoroIsBreak;
+        CompactRing.Stroke = (Brush)FindResource(breakTime ? "MintBrush" : "TimerBrush");
+        CompactRing.Opacity = _focus.IsPaused ? 0.45 : 1;
+        CompactRingTrack.Opacity = _focus.IsPaused ? 0.2 : 0.45;
     }
 
     private void CaptureFocusState()
@@ -545,9 +579,26 @@ public partial class MainWindow : Window
         double bottomRadius = compact ? 20 : 32;
         Island.CornerRadius = new CornerRadius(0, 0, bottomRadius, bottomRadius);
         IslandSheen.CornerRadius = Island.CornerRadius;
-        if (desiredPanel != null && !ReferenceEquals(_presentedModePanel, desiredPanel)) AnimatePanelIn(desiredPanel, 0);
+        if (desiredPanel != null && !ReferenceEquals(_presentedModePanel, desiredPanel)) 
+        {
+            AnimatePanelIn(desiredPanel, 0);
+            if (ReferenceEquals(desiredPanel, ExpandedPanel)) StaggerTabEntrance();
+        }
         _presentedModePanel = desiredPanel;
         UpdateCompact();
+    }
+
+    private void StaggerTabEntrance()
+    {
+        if (!AnimationsEnabled) return;
+        var tabs = new[] { MusicTab, FocusTab, FilesTab, CalendarTab, InboxTab, ToolsTab };
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            var tab = tabs[i];
+            tab.Opacity = 0;
+            var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)) { BeginTime = TimeSpan.FromMilliseconds(i * 20) };
+            tab.BeginAnimation(OpacityProperty, fade);
+        }
     }
 
     private bool AnimationsEnabled => !_settings.ReducedMotion && SystemParameters.ClientAreaAnimation;

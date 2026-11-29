@@ -24,6 +24,10 @@
   <Setter Property="FontFamily" Value="Segoe UI" /><Setter Property="FontSize" Value="12" />
   <Setter Property="Padding" Value="12,7" /><Setter Property="MinHeight" Value="34" />
   <Setter Property="Cursor" Value="Hand" /><Setter Property="BorderThickness" Value="0" />
+  <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+  <Setter Property="RenderTransform">
+   <Setter.Value><ScaleTransform ScaleX="1" ScaleY="1" /></Setter.Value>
+  </Setter>
   <Setter Property="Template"><Setter.Value>
    <ControlTemplate TargetType="Button">
     <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="18" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
@@ -33,7 +37,9 @@
      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Border>
     <ControlTemplate.Triggers>
-     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.82" /></Trigger>
+     <Trigger Property="IsMouseOver" Value="True">
+      <Setter TargetName="Chrome" Property="Opacity" Value="0.82" />
+     </Trigger>
      <Trigger Property="IsPressed" Value="True">
        <Setter TargetName="Chrome" Property="Opacity" Value="0.6" />
        <Trigger.EnterActions>
@@ -59,6 +65,44 @@
     </ControlTemplate.Triggers>
    </ControlTemplate>
   </Setter.Value></Setter>
+  <Style.Triggers>
+   <Trigger Property="IsMouseOver" Value="True">
+    <Trigger.EnterActions>
+     <BeginStoryboard>
+      <Storyboard>
+       <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.05" Duration="0:0:0.1" />
+       <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.05" Duration="0:0:0.1" />
+      </Storyboard>
+     </BeginStoryboard>
+    </Trigger.EnterActions>
+    <Trigger.ExitActions>
+     <BeginStoryboard>
+      <Storyboard>
+       <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.1" />
+       <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.1" />
+      </Storyboard>
+     </BeginStoryboard>
+    </Trigger.ExitActions>
+   </Trigger>
+   <Trigger Property="IsPressed" Value="True">
+    <Trigger.EnterActions>
+     <BeginStoryboard>
+      <Storyboard>
+       <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.90" Duration="0:0:0.1" />
+       <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.90" Duration="0:0:0.1" />
+      </Storyboard>
+     </BeginStoryboard>
+    </Trigger.EnterActions>
+    <Trigger.ExitActions>
+     <BeginStoryboard>
+      <Storyboard>
+       <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.0" Duration="0:0:0.1" />
+       <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.0" Duration="0:0:0.1" />
+      </Storyboard>
+     </BeginStoryboard>
+    </Trigger.ExitActions>
+   </Trigger>
+  </Style.Triggers>
  </Style>
  <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource PulseButton}">
   <Setter Property="Background" Value="Transparent" />
@@ -107,6 +151,14 @@
   <Setter Property="MinHeight" Value="30" /><Setter Property="Cursor" Value="Hand" />
   <Setter Property="Template"><Setter.Value>
    <ControlTemplate TargetType="CheckBox">
+    <ControlTemplate.Resources>
+     <Storyboard x:Key="OnChecked">
+      <ThicknessAnimation Storyboard.TargetName="SwitchDot" Storyboard.TargetProperty="Margin" To="17,0,3,0" Duration="0:0:0.15" />
+     </Storyboard>
+     <Storyboard x:Key="OnUnchecked">
+      <ThicknessAnimation Storyboard.TargetName="SwitchDot" Storyboard.TargetProperty="Margin" To="3,0,17,0" Duration="0:0:0.15" />
+     </Storyboard>
+    </ControlTemplate.Resources>
     <Border x:Name="CheckChrome" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="0,3">
      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
       <ContentPresenter VerticalAlignment="Center" />
@@ -116,7 +168,12 @@
      </Grid>
     </Border>
     <ControlTemplate.Triggers>
-     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Switch" Property="Background" Value="{DynamicResource MintBrush}" /><Setter TargetName="SwitchDot" Property="Fill" Value="{DynamicResource OnAccentBrush}" /><Setter TargetName="SwitchDot" Property="HorizontalAlignment" Value="Right" /></Trigger>
+     <Trigger Property="IsChecked" Value="True">
+      <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource OnChecked}" /></Trigger.EnterActions>
+      <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource OnUnchecked}" /></Trigger.ExitActions>
+      <Setter TargetName="Switch" Property="Background" Value="{DynamicResource MintBrush}" />
+      <Setter TargetName="SwitchDot" Property="Fill" Value="{DynamicResource OnAccentBrush}" />
+     </Trigger>
      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="CheckChrome" Property="BorderBrush" Value="{DynamicResource FocusRingBrush}" /></Trigger>
      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="CheckChrome" Property="Opacity" Value="0.35" /></Trigger>
     </ControlTemplate.Triggers>
@@ -148,11 +205,10 @@
      </Grid.RenderTransform>
     <Border x:Name="TabChrome" CornerRadius="12" Background="Transparent" />
     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-    <Border x:Name="Indicator" Width="12" Height="2" CornerRadius="1" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Opacity="0" />
    </Grid>
    <ControlTemplate.Triggers>
     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabChrome" Property="Background" Value="{DynamicResource PanelBrush}" /></Trigger>
-    <Trigger Property="Tag" Value="True"><Setter TargetName="TabChrome" Property="Background" Value="{DynamicResource PanelHoverBrush}" /><Setter TargetName="Indicator" Property="Opacity" Value="1" /><Setter Property="Foreground" Value="{DynamicResource TextBrush}" /></Trigger>
+    <Trigger Property="Tag" Value="True"><Setter TargetName="TabChrome" Property="Background" Value="{DynamicResource PanelHoverBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextBrush}" /></Trigger>
     <Trigger Property="IsPressed" Value="True">
       <Trigger.EnterActions>
        <BeginStoryboard>

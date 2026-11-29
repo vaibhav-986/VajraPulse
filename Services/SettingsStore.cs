@@ -165,7 +165,7 @@ public static class SettingsStore
         s.WeatherCity = (s.WeatherCity ?? "").Trim();
         if (s.WeatherCity.Length > 80) s.WeatherCity = s.WeatherCity[..80];
         s.EyeStyle = s.EyeStyle is "Googly" or "Kawaii" or "Starry" ? s.EyeStyle : "Googly";
-        s.VisualMode = s.VisualMode is "Cute" or "Glass" or "Neon" ? s.VisualMode : "Cute";
+        s.VisualMode = App.IsSupportedVisualMode(s.VisualMode) ? s.VisualMode : "Cute";
         if (!string.IsNullOrWhiteSpace(s.AccentColor))
         {
             string value = s.AccentColor.Trim().TrimStart('#');

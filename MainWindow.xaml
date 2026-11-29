@@ -47,24 +47,23 @@
    <Grid>
     <Path x:Name="LeftShoulder" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-12,0,0,0" Fill="{DynamicResource IslandShoulderBrush}" Data="M0,0 Q12,0 12,12 L12,0 Z" IsHitTestVisible="False" />
     <Path x:Name="RightShoulder" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,-12,0" Fill="{DynamicResource IslandShoulderBrush}" Data="M12,0 Q0,0 0,12 L0,0 Z" IsHitTestVisible="False" />
-    <Border x:Name="IslandSheen" CornerRadius="0,0,20,20" IsHitTestVisible="False">
-     <Border.Background>
-      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-       <GradientStop Color="#1AFFFFFF" Offset="0" />
-       <GradientStop Color="#00FFFFFF" Offset="0.42" />
-       <GradientStop Color="#16000000" Offset="1" />
-      </LinearGradientBrush>
-     </Border.Background>
-    </Border>
-    <Border x:Name="NotchSeam" Height="1.5" VerticalAlignment="Top" Background="{DynamicResource AccentBrush}" Opacity="0.55" IsHitTestVisible="False">
-     <Border.OpacityMask>
-      <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-       <GradientStop Color="#00FFFFFF" Offset="0" />
-       <GradientStop Color="#FFFFFFFF" Offset="0.5" />
-       <GradientStop Color="#00FFFFFF" Offset="1" />
-      </LinearGradientBrush>
-     </Border.OpacityMask>
-    </Border>
+     <Border x:Name="IslandSheen" CornerRadius="0,0,20,20" IsHitTestVisible="False">
+      <Border.Background>
+       <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#20FFFFFF" Offset="0" />
+        <GradientStop Color="#00FFFFFF" Offset="0.5" />
+       </LinearGradientBrush>
+      </Border.Background>
+     </Border>
+     <Border x:Name="NotchSeam" Height="1" VerticalAlignment="Top" Background="{DynamicResource AccentBrush}" Opacity="0.4" IsHitTestVisible="False">
+      <Border.OpacityMask>
+       <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#00FFFFFF" Offset="0.1" />
+        <GradientStop Color="#FFFFFFFF" Offset="0.5" />
+        <GradientStop Color="#00FFFFFF" Offset="0.9" />
+       </LinearGradientBrush>
+      </Border.OpacityMask>
+     </Border>
     <Ellipse x:Name="StatusLed" Width="4" Height="4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,9,0" Fill="{DynamicResource AccentBrush}" IsHitTestVisible="False">
      <Ellipse.Effect><DropShadowEffect Color="#FFFFFFFF" BlurRadius="6" ShadowDepth="0" Opacity="0.8" /></Ellipse.Effect>
     </Ellipse>
@@ -73,12 +72,18 @@
      ToolTip="Vajra Pulse · Click to expand · Right-click for settings" AutomationProperties.Name="Expand Vajra Pulse">
      <Grid x:Name="CompactRow" Width="120">
        <Grid.ColumnDefinitions><ColumnDefinition x:Name="CompactLeftColumn" Width="30" /><ColumnDefinition Width="*" /><ColumnDefinition x:Name="CompactRightColumn" Width="24" /></Grid.ColumnDefinitions>
-       <Border x:Name="CompactBadge" Width="24" Height="24" CornerRadius="6" VerticalAlignment="Center" HorizontalAlignment="Left" Background="{DynamicResource PanelBrush}">
-        <Grid>
-         <TextBlock x:Name="CompactIcon" Text="&#xE8D6;" FontFamily="Segoe Fluent Icons" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
-         <Image x:Name="CompactArtwork" Stretch="UniformToFill"><Image.Clip><RectangleGeometry Rect="0,0,24,24" RadiusX="6" RadiusY="6" /></Image.Clip></Image>
-        </Grid>
-       </Border>
+       <Grid x:Name="CompactBadgeHost" Width="24" Height="24" VerticalAlignment="Center" HorizontalAlignment="Left">
+        <Ellipse x:Name="CompactRingTrack" Width="27" Height="27" Stroke="{DynamicResource LineBrush}" StrokeThickness="1.5" Visibility="Collapsed" />
+        <Ellipse x:Name="CompactRing" Width="27" Height="27" Stroke="{DynamicResource TimerBrush}" StrokeThickness="1.5" StrokeDashCap="Round" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+         <Ellipse.RenderTransform><RotateTransform Angle="-90" /></Ellipse.RenderTransform>
+        </Ellipse>
+        <Border x:Name="CompactBadge" Width="24" Height="24" CornerRadius="6" VerticalAlignment="Center" HorizontalAlignment="Center" Background="{DynamicResource PanelBrush}">
+         <Grid>
+          <TextBlock x:Name="CompactIcon" Text="&#xE8D6;" FontFamily="Segoe Fluent Icons" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Image x:Name="CompactArtwork" Stretch="UniformToFill"><Image.Clip><RectangleGeometry Rect="0,0,24,24" RadiusX="6" RadiusY="6" /></Image.Clip></Image>
+         </Grid>
+        </Border>
+       </Grid>
        <TextBlock x:Name="CompactTitle" Grid.Column="0" FontSize="11" FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
        <TextBlock x:Name="CompactStatus" Grid.Column="2" FontSize="13" FontWeight="Medium" HorizontalAlignment="Right" VerticalAlignment="Center" />
        <Border x:Name="CameraLens" Grid.Column="2" Width="17" Height="8" CornerRadius="4" HorizontalAlignment="Right" VerticalAlignment="Center" Background="#1A2436" BorderBrush="#2E4968" BorderThickness="0.5">
@@ -119,8 +124,8 @@
             <Grid.RenderTransform><TranslateTransform x:Name="LeftTearOffset" /></Grid.RenderTransform>
             <Path Data="M3,0 C4.4,2.4 5.6,4 5.6,5.6 A2.8,2.8 0 1 1 0.4,5.6 C0.4,4 1.6,2.4 3,0 Z" Fill="#A9DDFF" Stroke="#7FC3F0" StrokeThickness="0.5" />
             <Ellipse Width="1.5" Height="1.5" Fill="White" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1.8,4" />
+        </Grid>
        </Grid>
-      </Grid>
           <Grid x:Name="RightEye" Width="24" Height="24" Margin="2,0">
           <Grid.RenderTransform><ScaleTransform x:Name="RightEyeScale" CenterX="12" CenterY="12" /></Grid.RenderTransform>
           <Ellipse x:Name="RightEyeWhite" Width="22" Height="22" Stroke="#17171B" StrokeThickness="1">
@@ -168,22 +173,29 @@
       <Grid x:Name="LiveStateTrack" Height="4"><Border Background="{DynamicResource LineBrush}" CornerRadius="2" /><Border x:Name="LiveStateFill" Width="0" Background="{DynamicResource TextBrush}" CornerRadius="2" HorizontalAlignment="Left" /></Grid>
      </StackPanel>
     </Grid>
-    <Grid x:Name="ExpandedPanel" Visibility="Collapsed" Opacity="1" Margin="20,14,20,12">
-     <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="42" /><RowDefinition x:Name="ExpandedContentRow" Height="122" /><RowDefinition Height="24" /></Grid.RowDefinitions>
+    <Grid x:Name="ExpandedPanel" Visibility="Collapsed" Opacity="1" Margin="24,20,24,20">
+     <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="50" /><RowDefinition x:Name="ExpandedContentRow" Height="140" /><RowDefinition Height="24" /></Grid.RowDefinitions>
       <Grid>
-       <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="28" /><ColumnDefinition Width="28" /></Grid.ColumnDefinitions>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="32" /><ColumnDefinition Width="32" /></Grid.ColumnDefinitions>
        <TextBlock x:Name="HeaderSubtitle" Text="Now playing" FontSize="11" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-       <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="28" Height="28" MinHeight="28" Content="&#xE713;" Foreground="{DynamicResource MutedBrush}" Click="Settings_Click" ToolTip="Settings" AutomationProperties.Name="Open settings" />
-       <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="28" Height="28" MinHeight="28" Content="&#xE70E;" Foreground="{DynamicResource MutedBrush}" Click="Collapse_Click" ToolTip="Collapse" AutomationProperties.Name="Collapse Vajra Pulse" />
+       <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="32" Height="32" MinHeight="32" Content="&#xE713;" Foreground="{DynamicResource MutedBrush}" Click="Settings_Click" ToolTip="Settings" AutomationProperties.Name="Open settings" />
+       <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="32" Height="32" MinHeight="32" Content="&#xE70E;" Foreground="{DynamicResource MutedBrush}" Click="Collapse_Click" ToolTip="Collapse" AutomationProperties.Name="Collapse Vajra Pulse" />
       </Grid>
-      <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,4,0,4">
-       <Button x:Name="MusicTab" Content="&#xEC4F;" Style="{StaticResource ActivityTabButton}" Margin="0,0,8,0" Click="MusicTab_Click" ToolTip="Music" AutomationProperties.Name="Show music controls" />
-       <Button x:Name="FocusTab" Content="&#xE916;" Style="{StaticResource ActivityTabButton}" Margin="0,0,8,0" Click="FocusTab_Click" ToolTip="Focus" AutomationProperties.Name="Show focus timer" />
-       <Button x:Name="FilesTab" Content="&#xE838;" Style="{StaticResource ActivityTabButton}" Margin="0,0,8,0" Click="FilesTab_Click" ToolTip="Files" AutomationProperties.Name="Show file shelf" />
-       <Button x:Name="CalendarTab" Content="&#xE787;" Style="{StaticResource ActivityTabButton}" Margin="0,0,8,0" Click="CalendarTab_Click" ToolTip="Calendar" AutomationProperties.Name="Show calendar" />
-       <Button x:Name="InboxTab" Content="&#xEA8F;" Style="{StaticResource ActivityTabButton}" Margin="0,0,8,0" Click="InboxTab_Click" ToolTip="Alerts" AutomationProperties.Name="Show notification previews" />
-       <Button x:Name="ToolsTab" Content="&#xE713;" Style="{StaticResource ActivityTabButton}" Click="ToolsTab_Click" ToolTip="Tools" AutomationProperties.Name="Show tools" />
-      </StackPanel>
+      <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,8,0,8">
+       <StackPanel Orientation="Horizontal">
+        <Button x:Name="MusicTab" Content="&#xEC4F;" Style="{StaticResource ActivityTabButton}" Margin="0,0,12,0" Click="MusicTab_Click" ToolTip="Music" AutomationProperties.Name="Show music controls" />
+        <Button x:Name="FocusTab" Content="&#xE916;" Style="{StaticResource ActivityTabButton}" Margin="0,0,12,0" Click="FocusTab_Click" ToolTip="Focus" AutomationProperties.Name="Show focus timer" />
+        <Button x:Name="FilesTab" Content="&#xE838;" Style="{StaticResource ActivityTabButton}" Margin="0,0,12,0" Click="FilesTab_Click" ToolTip="Files" AutomationProperties.Name="Show file shelf" />
+        <Button x:Name="CalendarTab" Content="&#xE787;" Style="{StaticResource ActivityTabButton}" Margin="0,0,12,0" Click="CalendarTab_Click" ToolTip="Calendar" AutomationProperties.Name="Show calendar" />
+        <Button x:Name="InboxTab" Content="&#xEA8F;" Style="{StaticResource ActivityTabButton}" Margin="0,0,12,0" Click="InboxTab_Click" ToolTip="Alerts" AutomationProperties.Name="Show notification previews" />
+        <Button x:Name="ToolsTab" Content="&#xE713;" Style="{StaticResource ActivityTabButton}" Click="ToolsTab_Click" ToolTip="Tools" AutomationProperties.Name="Show tools" />
+       </StackPanel>
+       <Border x:Name="TabIndicator" Width="12" Height="2" CornerRadius="1" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="15,0,0,0" RenderTransformOrigin="0,0.5">
+        <Border.RenderTransform>
+         <TranslateTransform x:Name="TabIndicatorTranslate" X="0" />
+        </Border.RenderTransform>
+       </Border>
+      </Grid>
      <Grid x:Name="MusicActivity" Grid.Row="2">
       <Grid.RowDefinitions><RowDefinition Height="56" /><RowDefinition Height="24" /><RowDefinition Height="42" /></Grid.RowDefinitions>
       <Grid>
@@ -286,9 +298,12 @@
        <TextBlock x:Name="SystemTelemetryStatus" Grid.Row="3" Text="Local system counters only" FontSize="9" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
       </Grid>
       <Grid x:Name="AppsToolsPanel" Grid.Row="1" Margin="0,6,0,0" Visibility="Collapsed">
-       <ItemsControl x:Name="LaunchSlotsList" AutomationProperties.Name="Five application launch slots">
-        <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource PulseButton}" Height="36" Margin="0,0,0,4" HorizontalContentAlignment="Stretch" Tag="{Binding}" Click="LaunchSlot_Click" ToolTip="{Binding Detail}" AutomationProperties.Name="{Binding AutomationName}" AutomationProperties.HelpText="{Binding AutomationHelpText}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="28" /><ColumnDefinition Width="*" /><ColumnDefinition Width="100" /></Grid.ColumnDefinitions><TextBlock Text="{Binding Number}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" /><TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /><TextBlock Grid.Column="2" Text="{Binding VisibleDetail}" Margin="8,0,0,0" Foreground="{DynamicResource MutedBrush}" FontSize="9" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center" /></Grid></Button></DataTemplate></ItemsControl.ItemTemplate>
+       <ItemsControl x:Name="LaunchSlotsList" AutomationProperties.Name="Five application launch slots" AllowDrop="True"
+        PreviewMouseLeftButtonDown="LaunchSlots_PreviewMouseLeftButtonDown" PreviewMouseMove="LaunchSlots_PreviewMouseMove"
+        DragOver="LaunchSlots_DragOver" DragLeave="LaunchSlots_DragLeave" Drop="LaunchSlots_Drop">
+        <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource PulseButton}" Height="36" Margin="0,0,0,4" HorizontalContentAlignment="Stretch" Tag="{Binding}" Click="LaunchSlot_Click" ToolTip="{Binding Detail}" AutomationProperties.Name="{Binding AutomationName}" AutomationProperties.HelpText="{Binding AutomationHelpText}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="18" /><ColumnDefinition Width="*" /><ColumnDefinition Width="92" /></Grid.ColumnDefinitions><Grid Width="20" Height="20" VerticalAlignment="Center"><TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons" FontSize="12" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding GlyphVisibility}" /><Image Source="{Binding Icon}" Width="18" Height="18" Stretch="Uniform" Visibility="{Binding IconVisibility}" /></Grid><TextBlock Grid.Column="1" Text="{Binding Number}" Foreground="{DynamicResource MutedBrush}" FontSize="9" VerticalAlignment="Center" /><TextBlock Grid.Column="2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /><TextBlock Grid.Column="3" Text="{Binding VisibleDetail}" Margin="8,0,0,0" Foreground="{DynamicResource MutedBrush}" FontSize="9" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center" /></Grid></Button></DataTemplate></ItemsControl.ItemTemplate>
        </ItemsControl>
+       <Border x:Name="SlotDropMarker" Height="2" VerticalAlignment="Top" HorizontalAlignment="Stretch" Background="{DynamicResource AccentBrush}" CornerRadius="1" IsHitTestVisible="False" Visibility="Collapsed" />
       </Grid>
       <Grid x:Name="MixerToolsPanel" Grid.Row="1" Margin="0,6,0,0" Visibility="Collapsed">
        <TextBlock x:Name="MixerEmptyText" Text="Checking active application audio…" Foreground="{DynamicResource MutedBrush}" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" />
@@ -332,6 +347,20 @@
          <RadioButton x:Name="NeonModeCard" GroupName="VisualModes" Tag="Neon" Style="{StaticResource PreviewCardRadioButton}" Height="72" Margin="5,0,0,0" Checked="VisualMode_Click" AutomationProperties.Name="Use Neon design mode">
           <StackPanel><Border Height="28" CornerRadius="8" Background="#03060A" BorderBrush="#3DF6FF" BorderThickness="1"><Rectangle Width="38" Height="2" Fill="#3DF6FF" /></Border><TextBlock Text="Neon" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" /></StackPanel>
          </RadioButton>
+         </UniformGrid>
+         <UniformGrid Columns="4" Margin="0,0,0,12">
+          <RadioButton x:Name="SakuraModeCard" GroupName="VisualModes" Tag="Sakura" Style="{StaticResource PreviewCardRadioButton}" Height="72" Margin="0,0,5,0" Checked="VisualMode_Click" AutomationProperties.Name="Use Sakura design mode">
+           <StackPanel><Border Height="28" CornerRadius="8" Background="#FFFDF3F6" BorderBrush="#FFE2558C" BorderThickness="1"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse Width="9" Height="9" Fill="#FFFF9DBB" Margin="1" /><Ellipse Width="6" Height="6" Fill="#FFE2558C" Margin="1" /></StackPanel></Border><TextBlock Text="Sakura" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" /></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="MidnightModeCard" GroupName="VisualModes" Tag="Midnight" Style="{StaticResource PreviewCardRadioButton}" Height="72" Margin="0,0,5,0" Checked="VisualMode_Click" AutomationProperties.Name="Use Midnight design mode">
+           <StackPanel><Border Height="28" CornerRadius="8" Background="#FF0A1122" BorderBrush="#FF7C9CFF" BorderThickness="1"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse Width="9" Height="9" Fill="#FF7C9CFF" /><Ellipse Width="2.5" Height="2.5" Fill="White" Margin="5,0,0,4" VerticalAlignment="Top" /></StackPanel></Border><TextBlock Text="Midnight" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" /></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="ForestModeCard" GroupName="VisualModes" Tag="Forest" Style="{StaticResource PreviewCardRadioButton}" Height="72" Margin="0,0,5,0" Checked="VisualMode_Click" AutomationProperties.Name="Use Forest design mode">
+           <StackPanel><Border Height="28" CornerRadius="8" Background="#FF0C1410" BorderBrush="#FF6FD08C" BorderThickness="1"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse Width="8" Height="10" Fill="#FF6FD08C" /><Ellipse Width="5" Height="5" Fill="#FF8FE3A8" Margin="2,0,0,4" /></StackPanel></Border><TextBlock Text="Forest" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" /></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="SunsetModeCard" GroupName="VisualModes" Tag="Sunset" Style="{StaticResource PreviewCardRadioButton}" Height="72" Checked="VisualMode_Click" AutomationProperties.Name="Use Sunset design mode">
+           <StackPanel><Border Height="28" CornerRadius="8" Background="#FF2C1720" BorderBrush="#FFFF8A5C" BorderThickness="1"><Ellipse Width="11" Height="11" Fill="#FFFFC04D" /></Border><TextBlock Text="Sunset" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" /></StackPanel>
+          </RadioButton>
          </UniformGrid>
          <Grid Margin="0,0,0,6"><TextBlock Text="Accent color" Style="{StaticResource SectionLabel}" VerticalAlignment="Center" /><TextBlock x:Name="AccentHexText" Text="Theme default" FontSize="9" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" /></Grid>
          <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
@@ -429,6 +458,9 @@
     </Grid>
     </Grid>
    </Border>
+   <Grid x:Name="ThemeFadeOverlay" Visibility="Collapsed" Opacity="1" IsHitTestVisible="False">
+    <Image x:Name="ThemeFadeImage" Stretch="Fill" />
+   </Grid>
 
   </Grid>
  </Window>

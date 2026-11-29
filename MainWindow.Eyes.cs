@@ -80,7 +80,7 @@ public partial class MainWindow
         AimPupil(RightPupilOffset, rightCenter, pointer);
     }
 
-    private static void AimPupil(TranslateTransform pupil, Point center, Point pointer)
+    private void AimPupil(TranslateTransform pupil, Point center, Point pointer)
     {
         double dx = pointer.X - center.X;
         double dy = pointer.Y - center.Y;
@@ -88,8 +88,40 @@ public partial class MainWindow
         double reach = EyeLookRange * distance / (distance + 55);
         double targetX = distance < 0.01 ? 0 : dx / distance * reach;
         double targetY = distance < 0.01 ? 0 : dy / distance * reach;
+        
+        if (_glanceActive && DateTimeOffset.UtcNow < _glanceUntil)
+        {
+            targetX = _glanceX;
+            targetY = _glanceY;
+        }
+
         pupil.X += (targetX - pupil.X) * 0.45;
         pupil.Y += (targetY - pupil.Y) * 0.45;
+    }
+
+    private bool _glanceActive;
+    private double _glanceX, _glanceY;
+    private DateTimeOffset _glanceUntil;
+
+    private void GlanceAt(object sender)
+    {
+        if (sender is not FrameworkElement element || !IsLoaded) return;
+        try
+        {
+            Point center = element.TransformToAncestor(this).Transform(new Point(element.ActualWidth / 2, element.ActualHeight / 2));
+            Point islandCenter = Island.TransformToAncestor(this).Transform(new Point(Island.ActualWidth / 2, Island.ActualHeight / 2));
+            
+            double dx = center.X - islandCenter.X;
+            double dy = center.Y - islandCenter.Y;
+            double distance = Math.Sqrt(dx * dx + dy * dy);
+            double reach = EyeLookRange * 0.9;
+            
+            _glanceX = distance < 0.01 ? 0 : dx / distance * reach;
+            _glanceY = distance < 0.01 ? 0 : dy / distance * reach;
+            _glanceUntil = DateTimeOffset.UtcNow.AddMilliseconds(500);
+            _glanceActive = true;
+        }
+        catch { }
     }
 
     private void EyeStyle_Click(object sender, RoutedEventArgs e)

@@ -22,6 +22,7 @@ public partial class MainWindow
     private readonly SystemTelemetryService _systemTelemetry = new();
     private readonly WifiStatusService _wifiStatus = new();
     private readonly AppLauncherService _appLauncher = new();
+    private readonly AppIconService _appIcons = new();
     private readonly InstalledAppCatalogService _installedApps = new();
     private readonly AudioSessionService _audioSessions = new();
     private readonly ClipboardHistoryService _clipboard = new();
@@ -33,6 +34,8 @@ public partial class MainWindow
     private bool _toolsBusy, _mixerBusy, _mixerCommandBusy, _catalogOpen, _catalogBusy, _appLaunchBusy;
     private int _catalogSlotIndex = -1;
     private ToolSection _toolSection = ToolSection.System;
+    private Point _slotDragStart;
+    private LaunchSlotItem? _slotDragCandidate;
 
     private enum ToolSection { System, Apps, Mixer, Clip }
 
@@ -149,6 +152,7 @@ public partial class MainWindow
     private void ToolsTab_Click(object sender, RoutedEventArgs e)
     {
         if (_updatingActivityTabs) return;
+        GlanceAt(sender);
         SetActivity(Activity.Tools);
         SetToolSection(_toolSection);
     }
@@ -251,8 +255,109 @@ public partial class MainWindow
                     : slot.DisplayName
                 : "Not configured";
             string detail = validation.IsSuccess ? "Open" : validation.Message;
-            _launchSlotItems.Add(new LaunchSlotItem(index, index + 1, name, detail, validation.IsSuccess, configured));
+            _launchSlotItems.Add(new LaunchSlotItem(index, index + 1, name, detail, validation.IsSuccess, configured, slot.TargetKind, _appIcons.GetIcon(slot)));
         }
+    }
+
+    private void LaunchSlots_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _slotDragStart = e.GetPosition(LaunchSlotsList);
+        _slotDragCandidate = FindLaunchSlotItem(e.OriginalSource as DependencyObject);
+    }
+
+    private void LaunchSlots_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            _slotDragCandidate = null;
+            return;
+        }
+        if (_slotDragCandidate is not { } item) return;
+        Point position = e.GetPosition(LaunchSlotsList);
+        if (Math.Abs(position.X - _slotDragStart.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(position.Y - _slotDragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        _slotDragCandidate = null;
+        bool wasPinned = _pinned;
+        _pinned = true;
+        try
+        {
+            DragDrop.DoDragDrop(LaunchSlotsList, new DataObject(typeof(LaunchSlotItem), item), DragDropEffects.Move);
+        }
+        finally
+        {
+            _pinned = wasPinned;
+            HideSlotDropMarker();
+        }
+    }
+
+    private void LaunchSlots_DragOver(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(typeof(LaunchSlotItem)))
+        {
+            e.Effects = DragDropEffects.None;
+            return;
+        }
+        int index = SlotInsertIndex(e.GetPosition(LaunchSlotsList));
+        SlotDropMarker.Margin = new Thickness(0, Math.Clamp(index * 40 - 1, 0, 198), 0, 0);
+        SlotDropMarker.Visibility = Visibility.Visible;
+        e.Effects = DragDropEffects.Move;
+        e.Handled = true;
+    }
+
+    private void LaunchSlots_DragLeave(object sender, DragEventArgs e)
+    {
+        Point position = e.GetPosition(LaunchSlotsList);
+        if (position.X < 0 || position.Y < 0 || position.X > LaunchSlotsList.ActualWidth || position.Y > LaunchSlotsList.ActualHeight)
+            HideSlotDropMarker();
+    }
+
+    private void LaunchSlots_Drop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(typeof(LaunchSlotItem)) is not LaunchSlotItem item) return;
+        int insertIndex = SlotInsertIndex(e.GetPosition(LaunchSlotsList));
+        HideSlotDropMarker();
+        MoveLaunchSlot(item, insertIndex);
+        e.Handled = true;
+    }
+
+    private void MoveLaunchSlot(LaunchSlotItem item, int insertIndex)
+    {
+        AppLaunchSlotSettings[] slots = _settings.LaunchSlots;
+        int from = item.Index;
+        if (from < 0 || from >= slots.Length) return;
+        if (insertIndex > from) insertIndex--;
+        insertIndex = Math.Clamp(insertIndex, 0, slots.Length - 1);
+        if (insertIndex == from) return;
+
+        var reordered = slots.ToList();
+        AppLaunchSlotSettings moved = reordered[from];
+        reordered.RemoveAt(from);
+        reordered.Insert(insertIndex, moved);
+        AppLaunchSlotSettings[] previous = slots;
+        _settings.LaunchSlots = reordered.ToArray();
+        if (!SavePreferences())
+        {
+            _settings.LaunchSlots = previous;
+            Notify("App slots were not reordered", "The previous order was kept.", 4);
+            return;
+        }
+        RefreshLaunchSlotItems();
+        SettingsStatus.Text = $"{item.Name} moved to slot {insertIndex + 1}.";
+    }
+
+    private static int SlotInsertIndex(Point position) =>
+        Math.Clamp((int)Math.Round(position.Y / 40d), 0, SettingsStore.LaunchSlotCount);
+
+    private void HideSlotDropMarker() => SlotDropMarker.Visibility = Visibility.Collapsed;
+
+    private static LaunchSlotItem? FindLaunchSlotItem(DependencyObject? source)
+    {
+        while (source != null)
+        {
+            if (source is FrameworkElement { Tag: LaunchSlotItem item }) return item;
+            source = source is Visual ? VisualTreeHelper.GetParent(source) : LogicalTreeHelper.GetParent(source);
+        }
+        return null;
     }
 
     private async void LaunchSlot_Click(object sender, RoutedEventArgs e)
@@ -524,16 +629,34 @@ public partial class MainWindow
         public string Glyph => Entry.TargetKind == AppLaunchTargetKind.AppUserModelId ? "" : "";
     }
 
-    private sealed class LaunchSlotItem
+    private sealed class LaunchSlotItem : INotifyPropertyChanged
     {
-        public LaunchSlotItem(int index, int number, string name, string detail, bool canLaunch, bool isConfigured)
+        private ImageSource? _icon;
+        public LaunchSlotItem(int index, int number, string name, string detail, bool canLaunch, bool isConfigured, AppLaunchTargetKind targetKind, ImageSource? icon)
         {
-            Index = index; Number = number; Name = name; Detail = detail; CanLaunch = canLaunch; IsConfigured = isConfigured;
+            Index = index; Number = number; Name = name; Detail = detail; CanLaunch = canLaunch; IsConfigured = isConfigured; TargetKind = targetKind; _icon = icon;
         }
+        public event PropertyChangedEventHandler? PropertyChanged;
         public int Index { get; }
         public int Number { get; }
         public string Name { get; }
         public string Detail { get; }
+        public AppLaunchTargetKind TargetKind { get; }
+        public ImageSource? Icon
+        {
+            get => _icon;
+            set
+            {
+                if (ReferenceEquals(_icon, value)) return;
+                _icon = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Icon)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IconVisibility)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(GlyphVisibility)));
+            }
+        }
+        public Visibility IconVisibility => _icon != null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility GlyphVisibility => _icon == null ? Visibility.Visible : Visibility.Collapsed;
+        public string Glyph => !IsConfigured ? "\uE710" : TargetKind == AppLaunchTargetKind.AppUserModelId ? "\uE76C" : "\uE753";
         public string VisibleDetail => CanLaunch ? "Open" : IsConfigured ? "Replace" : "Choose";
         public bool CanLaunch { get; }
         public bool IsConfigured { get; }

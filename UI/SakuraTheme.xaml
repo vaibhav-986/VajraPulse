@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <LinearGradientBrush x:Key="IslandBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFFDF3F6" Offset="0" /><GradientStop Color="#FFF6DCE6" Offset="1" /></LinearGradientBrush>
+ <SolidColorBrush x:Key="IslandShoulderBrush" Color="#FFFDF3F6" />
+ <SolidColorBrush x:Key="PanelBrush" Color="#FFFFE9F0" />
+ <SolidColorBrush x:Key="PanelHoverBrush" Color="#FFFFD6E3" />
+ <SolidColorBrush x:Key="TextBrush" Color="#FF3A2230" />
+ <SolidColorBrush x:Key="MutedBrush" Color="#FF8A6577" />
+ <SolidColorBrush x:Key="AccentBrush" Color="#FFE2558C" />
+ <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFFFF" />
+ <SolidColorBrush x:Key="MintBrush" Color="#FF3DA97A" />
+ <SolidColorBrush x:Key="TimerBrush" Color="#FFE08A2E" />
+ <SolidColorBrush x:Key="DangerBrush" Color="#FFD63B57" />
+ <SolidColorBrush x:Key="LineBrush" Color="#FFF0C6D6" />
+ <SolidColorBrush x:Key="FocusRingBrush" Color="#FFFF7FA9" />
+ <LinearGradientBrush x:Key="IslandBorderBrush" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFC2D6" Offset="0" /><GradientStop Color="#FFE98CB0" Offset="0.55" /><GradientStop Color="#66D76C97" Offset="1" /></LinearGradientBrush>
+ <SolidColorBrush x:Key="ArtworkDominantBrush" Color="#FFE2558C" />
+ <SolidColorBrush x:Key="ArtworkMutedBrush" Color="#FFD9A3B6" />
+ <DropShadowEffect x:Key="IslandEffect" Color="#FFC86C8E" BlurRadius="20" ShadowDepth="2" Opacity="0.3" />
+ <DropShadowEffect x:Key="ProgressGlow" Color="#FFE2558C" BlurRadius="7" ShadowDepth="0" Opacity="0.7" />
+</ResourceDictionary>
