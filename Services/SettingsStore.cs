@@ -7,6 +7,15 @@ using System.Linq;
 
 namespace VajraPulse.Services;
 
+internal static class VisualModeValidator
+{
+    private static readonly string[] VisualModes =
+        { "Cute", "Glass", "Neon", "Sakura", "Midnight", "Forest", "Sunset" };
+
+    public static bool IsSupported(string? mode) =>
+        mode != null && Array.IndexOf(VisualModes, mode) >= 0;
+}
+
 public enum AppLaunchTargetKind
 {
     LocalPath,
@@ -165,7 +174,7 @@ public static class SettingsStore
         s.WeatherCity = (s.WeatherCity ?? "").Trim();
         if (s.WeatherCity.Length > 80) s.WeatherCity = s.WeatherCity[..80];
         s.EyeStyle = s.EyeStyle is "Googly" or "Kawaii" or "Starry" ? s.EyeStyle : "Googly";
-        s.VisualMode = App.IsSupportedVisualMode(s.VisualMode) ? s.VisualMode : "Cute";
+        s.VisualMode = VisualModeValidator.IsSupported(s.VisualMode) ? s.VisualMode : "Cute";
         if (!string.IsNullOrWhiteSpace(s.AccentColor))
         {
             string value = s.AccentColor.Trim().TrimStart('#');
