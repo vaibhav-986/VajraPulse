@@ -1,6 +1,6 @@
 ﻿# Vajra Pulse
 
-**Version 1.8.0**
+**Version 1.9.0**
 
 A native Windows desktop island with a true-black compact pill, single-activity expansion, live Windows integrations, five app-launch slots, local system activity, per-app audio mixing, and cute googly eyes. No browser account, camera access, cloud service, or telemetry is required.
 

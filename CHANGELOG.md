@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Assembly/File/Informational versions now consistent (1.9.0.0)
 
-## [1.8] - 2026-11-27
+## [1.8.0] - 2026-11-27
 
 ### Added
 - Initial release packaging workflow setup
@@ -64,7 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial commit
 
 [1.9.0]: https://github.com/vaibhav-986/VajraPulse/releases/tag/v1.9.0
-[1.8]: https://github.com/vaibhav-986/VajraPulse/releases/tag/1.8
+[1.8.0]: https://github.com/vaibhav-986/VajraPulse/releases/tag/v1.8.0
 [1.7.0]: https://github.com/vaibhav-986/VajraPulse/releases/tag/v1.7.0
 [1.6.0]: https://github.com/vaibhav-986/VajraPulse/releases/tag/v1.6.0
 [1.5.0]: https://github.com/vaibhav-986/VajraPulse/releases/tag/v1.5.0
